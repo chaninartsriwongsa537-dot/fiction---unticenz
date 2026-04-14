@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คุณคือตัวละครใดในฟิคของ unticenz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #102dce;
+            --primary-glow: rgba(0, 89, 255, 0.801);
+            --secondary: #407dff;
+            --bg-color: #1c1e27;
+            --card-bg: rgba(0, 0, 0, 0.85);
+            --text-main: #ffffff;
+            --text-muted: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(25, 24, 114, 0.445), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(32, 59, 212, 0.459), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary-glow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Start Screen */
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.4;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 14px 36px;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        /* Quiz Screen */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            min-height: 60px;
+        }
+
+        .options {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: var(--text-main);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        /* Result Screen */
+        .result-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 4px solid var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .result-name {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .result-desc {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 16px;
+            text-align: justify;
+            text-justify: inter-cluster;
+        }
+
+        .loading {
+            font-size: 24px;
+            color: var(--primary);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                opacity: 0.5;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .advice-title-box {
+            display: outline-block;
+            border: 10px line-width var(#407dff33);
+            /* ปรับสีเส้นขอบตรงนี้ */
+            color: var(#407dff33);
+            /* ปรับสีตัวอักษรตรงนี้ */
+            padding: 50px 20px;
+            /* ขนาดความกว้างของกรอบ */
+            border-radius: 50px;
+            /* ความโค้งมนของกรอบ */
+            font-size: 18px;
+            /* ขนาดตัวอักษร */
+            font-weight: 500;
+            /* ความหนาเส้นตัวอักษร */
+            margin-bottom: 15px;
+            box-shadow: 0 0 10px #6098ff75;
+            /* เงาสะท้อนเรืองแสง */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen active">
+            <h1>คุณคือตัวละครใดในฟิคของ unticenz ?</h1>
+            <p class="subtitle">ทำแบบทดสอบเพื่อค้นหาว่าแนวคิดของคุณคล้ายตัวละครใดมากที่สุด</p>
+            <button class="btn" onclick="startQuiz()">จัดไปคับเฮีย</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar">
+                <div id="progress" class="progress-fill"></div>
+            </div>
+            <div id="question-text" class="question-text">คำถามจะแสดงที่นี่</div>
+            <div id="options" class="options">
+                <!-- ตัวเลือกจะถูกสร้างด้วย JavaScript -->
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen">
+            <div class="loading">กำลังประมวลผล...</div>
+            <p class="subtitle" style="margin-top: 10px;">ระบบกำลังคำนวณหาตัวละครที่คล้ายคุณ</p>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <img id="result-image" class="result-image" src="" alt="Character Image" style="display:none;">
+            <p class="subtitle" style="margin-bottom: 5px;">คุณคือ</p>
+            <h2 id="result-name" class="result-name">ชื่อตัวละคร</h2>
+            <p id="result-motto" class="subtitle"
+                style="font-style: italic; color: var(--secondary); margin-bottom: 15px; display:none;"></p>
+            <p id="result-desc" class="result-desc"></p>
+
+            <!-- เพิ่มส่วนของคำแนะนำ / ข้อความ -->
+            <div id="result-advice-title-box"
+                style="display:none; margin-top: 10px; padding: 15px 30px; background: linear-gradient(135deg, var(--secondary), var(--primary)); border-radius: 50px; box-shadow: 0 4px 20px var(--primary-glow); text-align: center;">
+                <p id="result-advice" style="color: #fff; font-size: 16px; margin: 0; line-height: 1.5;"></p>
+            </div>
+
+            <!-- เพิ่มส่วนของคำนิยาม -->
+            <div id="result-definition-container" style="display:none; margin-top: 25px;">
+                <p id="result-definition" style="color: #eee; font-size: 16px; margin: 0; line-height: 1.5;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ปุ่มเริ่มใหม่ที่ย้ายออกมาด้านนอกกรอบใหญ่ -->
+    <div id="external-btn-container" style="display:none; margin-top: 30px; text-align: center; width: 100%;">
+        <button class="btn" onclick="location.reload()">เอาใหม่ ไม่ตรง</button>
+    </div>
+
+    <!-- ปุ่มย้อนกลับใต้กรอบหลัก (ชิดซ้าย) -->
+    <div id="back-btn-container" style="display:none; margin-top: 20px; width: 100%; max-width: 600px; text-align: left;">
+        <button class="btn" style="padding: 10px 20px; font-size: 14px; background: rgba(0,0,0,0.6); box-shadow: none; border: 1px solid rgba(255,255,255,0.2);" onclick="goBack()" onmouseover="this.style.background='rgba(0,0,0,0.8)'" onmouseout="this.style.background='rgba(0,0,0,0.4)'">⬅ ย้อนกลับ</button>
+    </div>
+
+    <script>
+        // -----------------------------------------------------------------
+        // ส่วนการตั้งค่าข้อมูล: คุณสามารถแก้ไขข้อมูลตัวละครและคำถามได้ที่นี่
+        // -----------------------------------------------------------------
+
+        // 1. ข้อมูลตัวละคร
+        const characters = {
+            "mrd": {
+                name: "mrd - เมริณดา",
+                image: "S__25722941.jpg",
+                motto: "โลกนี้ไม่มีใครตามใจเราได้ทุกเรื่อง",
+                desc: "คุณเป็นคนหนักแน่นในความเป็นของตัวเอง ใช้ใจนำทางท่ามกลางความไม่น่าไว้ใจของโลก หลายครั้งที่เหตุผลประกอบการตัดสินใจของคุณมักมาหลังจากการตัดสินใจไปแล้ว คุณคิดว่าคุณค่าของคุณมาจากการจัดการปัญหาด้วยตัวเอง และความกล้าเผชิญหน้า เมื่อคนสนิทประสบปัญหา คุณพร้อมช่วยเหลืออย่างเต็มที่ ไม่คือไม่ ใช่คือใช่ เป็นประเภทที่ซ้ายสุดขวาสุด เดาทางไม่ค่อยออก ในเรื่องความรักคุณต้องการใครสักคนที่ยอมรับในตัวของคุณและไม่ตัดสินกัน เมื่อเจอคนนั้นคุณก็พร้อมจะประกาศให้โลกรู้ว่าคุณรักใคร",
+                advice: "ข้อความจาก unticenz",
+                definition: "รู้ว่าสู้ไหว แต่ลองใจเย็นแล้วมองให้กว้าง"
+            },
+            "pun": {
+                name: "pun - ปัฐณภัทร",
+                image: "S__25722937_0.jpg",
+                motto: "รอยยิ้มคือประตูบานแรก ส่วนความหนักแน่นคือกลไกของหัวใจ",
+                desc: "คุณมีความน่ารัก เข้าถึงง่าย คล้ายประตูที่อยู่นิ่ง ๆ แต่เมื่อมีคนบิดกลอน คุณก็พร้อมจะเปิดรับเข้ามา กล้าตั้งคำถาม กล้ายืนหยัดในจุดยืนของตนเอง ไม่ใช่คนโลเล เป็นคนที่ไม่ว่าใครอยู่ด้วยก็มักจะสบายใจ และเต็มไปด้วยรอยยิ้ม คุณอาจมีความเปราะบางเมื่อเผชิญกับสิ่งที่ไม่มั่นใจ แต่เมื่อไหร่ที่คุณมั่นใจ คุณจะทำมันจนสำเร็จ และผลลัพธ์มักจะออกมาดีด้วย คุณกล้าที่จะเข้าหาคนที่ชอบก่อน ต่อให้เขินจนอยากเอาหน้ามุดดินก็ตาม แต่ด้วยความเก็บสีหน้าและอารมณ์เก่ง จนบางทีคนที่คุณชอบเขาอาจไม่รู้ตัวเลยด้วยซ้ำ ",
+                advice: "ข้อความจาก unticenz",
+                definition: "ที่เป็นอยู่น่ะ ดีมากแล้วนะ ภูมิใจเข้าไว้"
+            },
+            "hatari": {
+                name: "hatari - อภิรญา",
+                image: "S__25722932_0.jpg",
+                motto: "ยอมเป็นพื้นที่ปลอดภัยให้ทุกคน แม้บางครั้งเราจะเปราะบางที่สุดก็ตาม",
+                desc: "คุณเป็นสายซัพพอร์ตที่ใจดีและอบอุ่นขั้นสุด ยิ้มเก่ง หัวเราะง่าย คุณรักสันโดษ ชอบอยู่กับสัตว์เลี้ยง หรืออยู่ตรงไหนก็ได้แต่ไม่กล้าเป็นตัวเองสักที่ ไม่ชอบการมีปัญหาจนอาจดูหนีปัญหาในบางครั้ง เพราะการมีปัญหาจะทำให้คุณอ่อนไหวกว่าเดิม 100 เท่า คุณมีความรู้สึกเยอะแยะเต็มไปหมด แต่ไม่เคยกล่าวออกมาตรง ๆ เพราะไม่อยากให้ใครลำบากใจ เวลาคุณชอบใครมักจะอยู่ให้ไกลเขาที่สุด อาจเพราะความขี้อายของคุณ และลึก ๆ คุณก็กลัวว่าเขาจะอึดอัดที่คุณชอบ ทั้ง ๆ ที่ความรู้สึกที่มีแทบจะล้นอยู่แล้ว",
+                advice: "ข้อความจาก unticenz",
+                definition: "ตัวก็แค่นี้ จะแบกโลกทั้งใบไว้บนบ่าไหวได้ยังไง"
+            },
+            "kwan": {
+                name: "kwan - นครินทร์สิณนคร",
+                image: "S__25722932_0.jpg",
+                motto: "แล้วความรู้สึกเราล่ะ",
+                desc: "คุณเป็นคนร่าเริง ขี้เล่น ขี้เกรงใจ ชอบกลบเกลื่อนความดราม่าด้วยความตลกและแกล้งบ้า ดูเหมือนเป็นคนสบาย ๆ แต่คุณแอบใส่ใจสิ่งรอบข้างเสมอ คุณมีความเศร้าในใจลึก ๆ ที่ไม่แสดงออกทางคำพูด แต่การกระทำของคุณมันชัดเจนว่ากำลังเสียใจ มักจะเห็นอกเห็นใจผู้อื่นทั้ง ๆ ที่ตัวเองก็เสียใจไม่แพ้กัน เวลาชอบใครจะแสดงออกด้วยการหยอกล้อ แอบถามคำถามหยั่งเชิง หรือไม่ก็พยายามเป็นในแบบที่เขาชอบ แต่ลึก ๆ แล้วคุณโหยหาอิสระ ควบคู่ไปกับความต้องการความรักที่ปลอดภัย",
+                advice: "ข้อความจาก unticenz",
+                definition: "ขอให้ถูกมองเห็นในสิ่งที่พยายาม"
+            },
+            "bungki": {
+                name: "bungki - ขาลบุรินทร์",
+                image: "S__25722922_0.jpg",
+                motto: "โกรธง่าย หายไว ขอแค่มีเหตุผล",
+                desc: "คุณเป็นคนที่พลิกแพลงตามสถานการณ์เก่ง ปรับตัวไว ชัดเจนกับความรู้สึกตัวเอง กล้าพูดในสิ่งที่คิด กล้าแสดงออกในสิ่งที่รู้สึก กล้าคัดค้านในเรื่องที่ไม่เห็นด้วย อาจดูเป็นคนหนักแน่น น้ำเกือบเต็มแก้ว แต่มันก็แค่เกือบ เพราะเมื่อไหร่ที่มีคนไม่สบายใจกับการกระทำของคุณ คุณก็พร้อมแก้ไขตัวเองให้ดีขึ้นแบบที่ไม่สูญเสียความเป็นตัวเองไป กับเพื่อนจะเป็นตัวป่วนและเซียนสังคม ชอบความสนุกสนาน แต่ในความสัมพันธ์คุณชัดเจนมาก คลั่งรัก และลึก ๆ แล้วคุณยึดมั่นในการสร้างพื้นที่ปลอดภัยให้กับอีกฝ่ายอย่างที่สุด",
+                advice: "ข้อความจาก unticenz",
+                definition: "แกเก่งแล้ว แค่โลกนี้มันห่วย"
+            },
+            "me": {
+                name: "me - ตติกร",
+                image: "S__25722938_0.jpg",
+                motto: "เรียนไม่เก่ง เน้นกิจกรรม แต่ถ้าเรื่องทำให้เธอจำ เราเน้นทำทุกวันนะบอกเลย",
+                desc: "คุณเป็นเป็นเด็กซนทรงพลัง มีความสุขได้ด้วยตัวเอง เป็นตัวจี๊ดที่ไปได้ทุกกลุ่ม เข้าสังคมคล่องปรื๋อ เพื่อนมีไว้แกล้ง ส่วนแฟนมีไว้อวด คุณกล้าเป็นตัวของตัวเอง มีความพยายามสูง แต่ไม่เร่งรัด ค่อย ๆ ขยับไปทีละสเต็ป เวลาตกหลุมรักคุณจะบุกเต็มที่ ทักทาย กล้าประกาศให้รู้ว่าคนนี้เป็นของคุณ พร้อมเอาตัวเองเข้าไปอยู่ในพื้นที่ของเขา แต่เขาจะเปิดให้เมื่อไหร่ก็ไม่รู้ แต่ถึงอย่างนั้นคุณก็จะไม่พยายามบิดกลอนเข้าไป แค่เคาะครั้งละเบา ๆ แล้วยืนยิ้มหวานรอเขาเปิดให้ หนักเอาเบาสู้ ขอแค่ได้ใช้เวลากับเธอ",
+                advice: "ข้อความจาก unticenz",
+                definition: "อย่าอยู่กับปัจจุบันเกินไป ลองมองถึงสิ่งที่จะตามมาบ้าง"
+            },
+            "por": {
+                name: "por - ดรัญดา",
+                image: "S__25722934_0.jpg",
+                motto: "ปากไวไปหน่อย บอกรักก่อนสิเดี๋ยวขอโทษ",
+                desc: "คุณเป็นไวต่อความรู้สึก ตรงไปตรงมา กล้าสู้เพื่อตัวเอง เป็นคนลั้ลลา ชอบตัวเองตอนมีความสุข และมักจะแบ่งปันความสุขให้คนรอบข้างด้วย คุณเป็นคนอบอุ่น ใครอยู่ด้วยก็สบายใจ ลักษณะดูพูดเก่ง แม้จะดูเปิดเผยตอนโกรธหรือมีความรัก แต่พอเป็นปัญหาชีวิต คุณมักเลือกที่จะเก็บไว้กับตัวเอง ถึงจะดูเป็นคนใจร้อนและปากแจ๋วแค่ไหน แต่ถ้าอีกฝ่ายต้องการพื้นที่เงียบ ๆ แต่สบายใจ คุณก็พร้อมที่จะเป็นให้ การแสดงความักของคุณคือการพูดอย่างชัดเจน แต่ไม่ได้แค่พูด เพราะคุณจะทำให้เห็นด้วยว่าคุณรักเขามากแค่ไหน",
+                advice: "ข้อความจาก unticenz",
+                definition: "รักษาความสดใสนี้ไว้นะ"
+            },
+            "int": {
+                name: "int - อภิรญา",
+                image: "S__25722929_0.jpg",
+                motto: "รักแล้วรักเลย เกลียดแล้วเกลียดเลย",
+                desc: "คุณเป็นคนมีโลกส่วนตัวสูง ไม่ชอบสังคมวุ่นวาย แต่ถ้าถูกหาเรื่องก็พร้อมตอบโต้แบบอิงเหตุผลหรือหลักการ สู้ในสิ่งที่ไม่ถูกต้องจนสุดตัว เป็นคนที่ดุและหน้าตึงไว้ก่อนจนแทบเดาอารมณ์ไม่ออก เพราะมีเกราะป้องกันตัวสูง เห็นคุณค่าในตัวเอง ไม่ชอบให้ใครมาทำลายความมั่นใจ เวลาเพื่อนเดือดร้อนมักจะเป็นคนคอยให้คำแนะนำ แต่ถึงคราวตัวเองมักจะเก็บความกังวลไว้เงียบ ๆ ถึงจะทำตัวดุแแต่ลึก ๆ แล้วอ่อนโยนมาก ขอแค่เข้าหาถูกวิธี คุณก็พร้อมจะเปิดใจให้เขา พร้อมอยู่เคียงข้างอีกฝ่ายในวันเลวร้าย ",
+                advice: "ข้อความจาก unticenz",
+                definition: "อย่ากดดันตัวเองจนเกินไป"
+            },
+            "punya": {
+                name: "punya - กรินทร์สิณนคร",
+                image: "S__25722924_0.jpg",
+                motto: "เข้าสังคมเก่ง แต่ไม่ค่อยมีเพื่อน",
+                desc: "มนุษยสัมพันธ์ดีเยี่ยม เข้ากับคนอื่นได้ง่ายมาก และรู้จักขอบเขตของการเข้าหา เมื่อเกิดปัญหาคุณมักจะกังวลไปก่อน แต่ก็สามารถฟื้นตัวจากความกังวนั้นได้เร็ว และไม่ค่อยลังเลในการตัดสินใจ คุณซัพพอร์ตคนที่รักจนบางทีกลายเป็นการทำร้ายตนเอง รักใครแล้วทุ่มสุดตัว ย่องเข้าหาแบบเบา ๆ เพื่อดูท่าทีอีกฝ่าย เมื้่อมั่นใจแล้วก็จะทักไปคุยตรง ๆ ไม่อ้อมคอม ต่อให้ผิดหวังก็ดีกว่าเสียดาย ต้องการความสัมพันธ์ที่เคารพกัน เป็นพื้นที่ปลอดภัยให้กัน และคอยใส่ใจกันอยู่เสมอ",
+                advice: "ข้อความจาก unticenz",
+                definition: "ขอให้เจอพื้นที่ที่ปลอดภัย"
+            },
+            "pu": {
+                name: "pu - ขาลบุรินทร์",
+                image: "S__25722921_0.jpg",
+                motto: "รักคนอื่นจนลืมรักตัวเอง",
+                desc: "คุณเป็นคนเฮฮา คอยสร้างสีสันให้คนรอบตัว และมักจะเก็บซ่อนปัญหาไว้กับตัวเอง คุณไม่ใช่คนที่จะแสดงความรู้สึกแย่ให้ใครรับรู้โดยเฉพาะคนใกล้ตัว ไม่ชอบสายตาที่มองมาด้วยความสงสาร จึงพยายามเก็บความรู้สึกแย่ ๆ ให้ลึกที่สุด เอาคนอื่นเป็นที่ 1 และให้ตัวเองลำดับรั้งท้าย ชอบพัฒนาตัวเองให้ดีขึ้นจากที่เป็นอยู่ ใส่ใจสิ่งรอบตัวอย่างเงียบ ๆ เก็บรายละเอียดได้ดี คอยสังเกตว่ามีใครหัวเราะกับคำพูดตลกของคุณบ้าง จนลืมเห็นว่ามีคนหนึ่งที่ไม่ได้หัวเราะดังสุด แต่จะมองคุณด้วยรอยยิ้มเสมอ",
+                advice: "ข้อความจาก unticenz",
+                definition: "รู้สึกอะไรอยู่ บอกกันหน่อยได้ไหม มีคนรอฟังอยู่นะ"
+            },
+            "jark": {
+                name: "jark - เมริณดา",
+                image: "S__25722940_0.jpg",
+                motto: "ตรงไปตรงมา ขีดเส้นชัดเจน",
+                desc: "คุณเป็นคนที่ใจเย็น ดูเหมือนไม่สนใจอะไร แต่เมื่อไหร่ที่มีคนเข้ามาล้ำเส้น คุณก็พร้อมที่จะสู้เพื่อทวงคืนพื้นที่ของตัวเอง ทุกก้าวในชีวิตต้องมีแผนการ รอบคอบ เชื่อมั่นในความเป็นตัวเอง ไม่ยอมเปลี่ยนเพื่อใครง่าย ๆ ถ้าเขาคนนั้นไม่ได้มีอิทธิพลหรือเหตุผลมากพอ ปัญหาที่พบบ่อยคือการอธิบายความรู้สึกของตนเอง ไม่ใช่ว่าคุณเป็นคนเก็บซ่อนหรืออะไร แค่เพียงวิธีการสื่อสารมันออกมาอาจไม่ชัดเจนพอในบางครั้ง คุณเลยถนัดในการแสดงออกให้เห็นมากกว่าการใช้คำพูด",
+                advice: "ข้อความจาก unticenz",
+                definition: "ให้เวลาตัวเองได้คิดสักนิด"
+            },
+            "prem": {
+                name: "prem - นครินทร์สิณนคร",
+                image: "S__25722926_0.jpg",
+                motto: "พูดเก่งในพื้นที่ของตัวเอง",
+                desc: "คุณเป็นคนร่าเริง สบายใจที่สุดเมื่อได้อยู่ในเซฟโซนที่ตัวเองสร้างขึ้นมา คนนอกมองว่าคุณเฟรนลี่และน่าจะเข้ากับคนง่าย แต่ความเป็นจริงคุณมีกำแพงลับ ๆ ที่สร้างไว้ คนที่คุณยอมให้เข้ามาในพื้นที่ส่วนตัวมีแค่คนสนิท รักการพูดคุยที่เต็มไปด้วยเสียงหัวเราะ คุณรู้ว่าวิธีที่จะทำให้บรรยากาศตึงเครียดผ่อนคลายลง ต้องการคนที่ร่วมทุกข์ร่วมสุขไปด้วยกัน คุณไม่ต้องการความรักที่หวือหวา แต่ต้องการให้ตัวเองเป็นพื้นที่ปลอดภัย เป็นพลังงานดี ๆ และเป็นความสบายใจให้แฟน",
+                advice: "ข้อความจาก unticenz",
+                definition: "ถ้ามีคนแบบแกในชีวิตคงจะอุ่นใจมาก"
+            },
+            "tn": {
+                name: "tn - ตติกร",
+                image: "S__25722939_0.jpg",
+                motto: "ไม่ขอพูดพล่อยๆ ขอใช้การลูบหัวสวมกอดแทนละกันนะ",
+                desc: "คุณเป็นคนรักความสงบ ชอบอยู่ในพื้นที่ส่วนตัวของตัวเอง และไม่เปิดให้ใครเข้ามาง่าย ๆ กลัวว่าเซฟโซนตัวเองจะพังลง คุณเรียนรู้ที่จะอยู่กับตัวเองจนชินและกลายเป็นคนนิ่งเงียบ ภายนอกที่ดูเย็นชาเป็นเพียงกลไกป้องกันตัว แท้จริงแล้วคุณไม่ได้ชอบความโดดเดี่ยว คุณแค่กลัวความผิดหวัง ลึก ๆ แล้วคุณยังโหยหาความรัก และอ้อมกอดคือสิ่งที่คุณสะดวกใจจะรับมันมากกว่าคำพูดปลอบโยน ไม่ชอบการถูกไล่จี้ให้พูดความรู้สึก คุณคิดเสมอว่าการแสดงความอ่อนแอคือเรื่องเปล่าประโยชน์",
+                advice: "ข้อความจาก unticenz",
+                definition: "ขอให้ได้รับอ้อมกอดที่อบอุ่น"
+            },
+            "tern": {
+                name: "tern - อภิรญา",
+                image: "S__25722933_0.jpg",
+                motto: "เก็บความรู้สึกเก่ง",
+                desc: "คุณไม่ใช่เด็กเนิร์ดที่เคร่งเครียดจนเกินเบอร์ แต่คุณเป็นคนหัวไวและมีระเบียบในความคิด มองชีวิตเป็นเหมือนสมการที่แก้ไขได้ล่วงหน้า ความขยันและความเก่งไม่ได้มาจากแรงกดดัน แต่มาจากการมองเห็นอนาคตที่อยากไปให้ถึง การที่คุณรับมือกับปัญหาด้วยความใจเย็นได้ดีเป็นเพราะคุณมีแผนสำรองเตรียมไว้เสมอ ความรักของคุณไม่ใช่การไขว่คว้าเพื่อครอบครอง แต่คือการซัพพอร์ตและให้เกียรติ คุณมักจะยินดีในความสำเร็จของคนรัก แม้ว่าในความสำเร็จนั้นอาจจะไม่มีคุณอยู่เคียงข้างก็ตาม",
+                advice: "ข้อความจาก unticenz",
+                definition: "อยากเจ๋งให้ได้เท่าแก"
+            },
+            "khem": {
+                name: "khem - กรินทร์สิณนคร",
+                image: "S__25722925_0.jpg",
+                motto: "ห้ามแสดงความรู้สึก",
+                desc: "คุณเกิดมาพร้อมเกราะป้องกันอันแข็งแกร่ง สู้กับทุกปัญหาที่เข้ามาแบบไม่หวั่น ชินกับการกัดฟันทนและมองข้ามความสุขส่วนตัวไป แต่เมื่อใดที่มีคนมาล้ำเส้น คุณจะพลิกโหมดระเบิดอารมณ์ที่อัดอั้นไว้ออกมา พร้อมสู้ตายและด่ากราด มองโลกตามความเป็นจริงและไม่ค่อยอยากเชื่อใจโลกใบนี้ เกลียดการขอความช่วยเหลือหรือการพูดความรู้สึก เพราะมันคือการแสดงความอ่อนแอ ทำให้พูดคำว่ารักหรือเหนื่อยไม่เป็น คุณจึงสร้างกำแพงหนากั้นตัวเองจากสังคม ถ้าไม่ใช่คนที่แคร์ คุณจะไม่สนใจเลย",
+                advice: "ข้อความจาก unticenz",
+                definition: "เห็นผลเสียจากความปากหนักของตัวเองบ้างยัง"
+            },
+            "pat": {
+                name: "pat - ปัฐณภัทร",
+                image: "S__25722936_0.jpg",
+                motto: "ทุ่มเท มุ่งมั่น ไม่หยุดพัฒนา",
+                desc: "คุณมักอยู่ในโลกที่มีแค่ตัวเองกับคนสนิท ไม่ค่อยสุงสิงกับใครทำให้คุณไม่เคยมีศัตรู พอเจอสภาวะกดดัน คุณจึงทำตัวไม่ถูก แต่เมื่ออยู่กับเพื่อนสนิท คุณจะกลายร่างเป็นคนพูดเก่ง สวิตช์อารมณ์ต่างกันราวฟ้ากับเหว ในพาร์ทความรักคุณชอบแอบมองห่าง ๆ และให้ความเคารพมาก ๆ ขี้อายจนถึงขั้นสร้างกำแพงความกลัวออกมา แต่ความน่ารักของคุณคือการเอาพลังงานลบ ๆ มาพัฒนาตัวเอง เพราะลึก ๆ คุณรู้สึกว่าตัวเองยังดีไม่พอ เป็นคนที่รักใครแล้วยอมเปลี่ยนตัวเองให้เป็นเวอร์ชั่นที่ดีที่สุดเพื่อเขา",
+                advice: "ข้อความจาก unticenz",
+                definition: "อย่ากดดันตัวเองนะ เก่งมากแล้ว"
+            },
+            "nara": {
+                name: "nara - อภิรญา",
+                image: "S__25722931_0.jpg",
+                motto: "คนในฝันของใครหลายคน",
+                desc: "คุณมีความบาลานซ์ยอดเยี่ยม ทั้งดุดันเมื่อเจอคนที่ก้าวร้าวและอบอุ่นขั้นรุนแรงกับคนใกล้ตัว ติดการรับกอดและสัมผัสจากคนรักมาก มีแนวโน้มทุ่มเทกับความสัมพันธ์จนเพื่อนต้องเตือนให้รักษาสุขภาพใจตัวเองบ้าง แต่คุณก็พร้อมลุยเคียงข้างแม้มีปัญหาหนัก",
+                advice: "ข้อความจาก unticenz",
+                definition: "พิมพ์คำนิยามของตัวละครนี้..."
+            },
+            "khan": {
+                name: "khan - ขาลบุรินทร์",
+                image: "S__25722923_0.jpg",
+                motto: "เห็นนิ่งและดุ แต่ก็ยอมลดอุณหภูมิลงให้แค่คนเดียว",
+                desc: "คุณมีลุคภายนอกดูโหดๆ ดุก่อนค่อยว่ากัน แต่จริงๆ พอเอาเข้าจริงก็ใจอ่อนให้เสมอ เป็นศิษย์เก่าโรงเรียนไม่ชอบเข้าสังคม ชอบด่าสู้ถ้าใครล่วงล้ำเส้น คุณถนัดอยู่เงียบทบทวนความคิดคนเดียว ความรักสำหรับคุณต้องเคารพและยินดีกับความสำเร็จของกันให้มากที่สุด",
+                advice: "ข้อความจาก unticenz",
+                definition: "การร้องขอความช่วยเหลือไม่ใช่เรื่องน่ากลัว"
+            },
+            "tuan": {
+                name: "tuan - ดรัญดา",
+                image: "S__25722935_0.jpg",
+                motto: "ช่วยได้ก็ช่วย ลุยได้ก็ลุย เพื่อคนสำคัญขอยอมตามใจ",
+                desc: "สายปฎิรูปประจำกลุ่ม คือไม่ได้มาพูดเชียร์สู้ๆ อย่างเดียวแต่สวมรอยแก้มันให้สิ้นซากซะเลย รับจบปัญหาด้วยความนิ่งและพึ่งพาได้ ในมุมความรัก คุณทิ้งคราบคนใจแข็งแล้วแปลกเปลี่ยนเป็นนักตามใจเบอร์หนึ่ง ขอยอมทำทุกสิ่งตราบที่มันทำให้เธอยิ้มและอยู่เคียงข้างเธอ",
+                advice: "ข้อความจาก unticenz",
+                definition: "พิมพ์คำนิยามของตัวละครนี้..."
+            },
+            "satarwin": {
+                name: "satarwin - อภิรญา",
+                image: "S__25722928_0.jpg",
+                motto: "จบแน่ แต่ขอแก้ก่อน",
+                desc: "คุณเป็นพายุที่โดดเด่น อารมณ์พุ่งทะยานและมั่นใจขั้นสุด ปรี้ดแตกและด่ากลับถ้าเจอภัยคุกคาม แต่ในทางกลับกัน ความรักของคุณคือความชัดเจนแบบอวดประเจิดประเจ้อ เข้าไปหาทันทีถ้าสนใจ ถือคติที่ว่า ถ้าเรามีดี ทำไมต้องหลบและทำไมต้องแคร์อะไรที่ไม่สมเหตุสมผล",
+                advice: "ข้อความจาก unticenz",
+                definition: "พิมพ์คำนิยามของตัวละครนี้..."
+            },
+            "s": {
+                name: "s - ขาลบุริทร์",
+                image: "S__25722920_0.jpg",
+                motto: "ไม่ถนัดใช้คำพูด ขอพิสูจน์ด้วยการกระทำแล้วกัน",
+                desc: "คุณมีเสน่ห์ของการเป็นผู้ปฏิบัติ ไม่พิรี้พิไร ช่วยแก้ปัญหาเพื่อนเลย เป็นมนุษย์ไหลลื่น ปรับตัวเข้ากับทุกคนได้เหมือนน้ำ ความรักเป็นสิ่งที่คุณใส่ใจที่จะตามใจ แต่คุณยอมรับเลยว่าจุดอ่อนคือการแสดงด้านอ่อนไหวหรือบอกความรูู้สึกตรงๆ ไม่ค่อยเป็น",
+                advice: "ข้อความจาก unticenz",
+                definition: "มองเห็นตัวเองให้มากกว่านี้หน่อย"
+            }
+        };
+
+        // 2. คำถาม
+        const questions = [
+            {
+                question: "ข้อที่ 1 : จุดยืนของคุณ",
+                options: [
+                    { text: "เมะ", points: { jark: 3, satarwin: 3, nara: 3, s: 3, khan: 3, tuan: 2, tern: 2, pat: 2, prem: 2, tn: 2, khem: 2, por: 1, bungki: 1, pu: 1, me: 1, mrd: -0.5 } },
+                    { text: "เคะ", points: { mrd: 3, por: 3, hatari: 3, punya: 3, kwan: 2, pun: 2, int: 2, me: 2, bungki: 1, pu: 1, jark: -0.5, nara: -0.5, s: -0.5 } },
+                    { text: "เสะ", points: { pu: 3, bungki: 3, kwan: 2, me: 2, por: 1, satarwin: 1, nara: -0.5, mrd: -0.5 } },
+                    { text: "แล้วแต่อารมณ์และทรงผม", points: { me: 3, pu: 3, bungki: 3, khem: 2, satarwin: 2, prem: 2, por: 1, pun: 1, jark: -0.5, mrd: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 2 : คุณเป็นคนรักประเภทไหน",
+                options: [
+                    { text: "ได้หมด เค้าตามใจเธอ", points: { s: 3, nara: 3, tuan: 3, pun: 3, prem: 2, hatari: 2, pat: 2, tern: 1, punya: 1, mrd: -0.5, jark: -0.5 } },
+                    { text: "ดุก่อนค่อยโอ๋", points: { khan: 3, khem: 3, int: 3, tern: 2, tn: 2, jark: 1, mrd: 1, s: -0.5, nara: -0.5, pat: -0.5, hatari: -0.5 } },
+                    { text: "อยากประกาศให้ทั้งโลกรู้ว่าคนนี้ของเรา", points: { mrd: 3, por: 3, me: 3, satarwin: 3, bungki: 3, prem: 2, khem: 2, nara: 2, pu: 1, tuan: 1, punya: 1, pat: -0.5, hatari: -0.5, tern: -0.5 } },
+                    { text: "เงียบ ๆ แต่อุ่นใจ", points: { tern: 3, hatari: 3, tn: 3, pat: 3, pu: 3, s: 2, jark: 2, tuan: 2, kwan: 2, punya: 2, int: 1, satarwin: -0.5, bungki: -0.5, por: -0.5, me: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 3 : ทักษะในการเข้าสังคมของคุณ",
+                options: [
+                    { text: "เซียน ต่อให้ต่างเพศต่างวัยก็ไม่หวั่น", points: { me: 3, punya: 3, bungki: 3, satarwin: 2, pun: 2, por: 1, tn: -0.5, hatari: -0.5 } },
+                    { text: "รู้จักไปหมด แต่เขาไม่รู้จักเรา", points: { prem: 3, pun: 3, s: 3, por: 3, bungki: 2, pu: 1, hatari: 1, tern: 1, khem: -0.5, khan: -0.5 } },
+                    { text: "ถ้าเลือกได้ก็ขออยู่กับคนสนิทดีกว่า", points: { pat: 3, hatari: 3, tuan: 3, tn: 3, tern: 2, nara: 2, kwan: 2, mrd: 2, jark: 1, khem: 1, khan: 1, satarwin: -0.5, me: -0.5 } },
+                    { text: "เป็นโลกกลัวสังคม", points: { pu: 3, khan: 3, khem: 3, jark: 2, int: 2, kwan: 1, me: -0.5, bungki: -0.5, satarwin: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 4 : การกระทำของคุณเมื่อเพื่อนมีปัญหา",
+                options: [
+                    { text: "ช่วยลงมือแก้ปัญหาเท่าที่ช่วยได้", points: { s: 3, mrd: 3, tuan: 3, khan: 2, nara: 2, pu: 1, khem: -0.5 } },
+                    { text: "ช่วยหาวิธีมากกว่าแก้ปัญหาให้", points: { khem: 3, int: 3, jark: 3, pun: 2, por: 2, prem: 2, punya: 2, hatari: 1, mrd: 1, s: -0.5 } },
+                    { text: "คอยอยู่ข้าง ๆ ให้กำลังใจ", points: { hatari: 3, tn: 3, pu: 3, tern: 3, pat: 2, kwan: 2, punya: 2, nara: 1, s: -0.5 } },
+                    { text: "ตอกย้ำ สะใจครับ", points: { me: 3, satarwin: 3, pu: 3, bungki: 2, prem: 2, int: 1, kwan: 1, hatari: -0.5, mrd: -0.5, tern: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 5 : การกระทำของคุณเมื่อโดนหาเรื่อง",
+                options: [
+                    { text: "ด่ามาด่ากลับ", points: { por: 3, int: 3, satarwin: 3, jark: 3, khan: 3, bungki: 2, pu: 2, mrd: 2, khem: 2, s: 2, nara: 1, prem: 1, tn: 1, pun: -0.5, hatari: -0.5 } },
+                    { text: "แกล้งบ้า", points: { bungki: 3, me: 3, por: 3, pu: 3, satarwin: 3, kwan: 2, nara: 2, prem: 2, s: 1, jark: -0.5 } },
+                    { text: "ร้องไห้ ทำอะไรไม่ถูก", points: { hatari: 3, pat: 3, pun: 2, me: 2, kwan: 2, punya: 1, tern: 1, mrd: -0.5, jark: -0.5, tn: -0.5 } },
+                    { text: "ไม่สนใจ ใช้ชีวิตได้ปกติ", points: { punya: 3, jark: 3, tn: 3, khem: 3, khan: 3, pu: 2, int: 2, tern: 2, tuan: 2, s: 2, prem: 1, nara: 1, hatari: -0.5, pun: -0.5, me: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 6 : สิ่งที่คุณต้องการมากที่สุด",
+                options: [
+                    { text: "อ้อมกอดจากคนที่คุณรัก", points: { kwan: 3, tn: 3, nara: 3, s: 3, bungki: 2, por: 2, prem: 2, khan: 2, satarwin: 2, hatari: 1, jark: 1, punya: 1, khem: 1 } },
+                    { text: "การมีชีวิตที่มั่นคง", points: { mrd: 3, jark: 3, tern: 3, khem: 3, int: 2, tn: 2, khan: 2, pu: 1, tuan: 1, s: 1, me: -0.5, satarwin: -0.5 } },
+                    { text: "พื้นที่อิสระ", points: { kwan: 3, punya: 3, nara: 3, mrd: 2, bungki: 2, por: 2, me: 2, tuan: 2, satarwin: 2, int: 1, khan: 1, s: -0.5 } },
+                    { text: "การเชื่อมั่นในความเจ๋งของตัวเอง", points: { hatari: 3, pu: 3, pat: 3, punya: 2, tern: 2, mrd: -0.5, khem: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 7 : ให้คะแนนความใจเย็นของคุณ",
+                options: [
+                    { text: "150/100 เย็นกว่าหิน โฟกัสแค่ตัวเอง", points: { jark: 3, tn: 3, hatari: 2, tern: 2, khem: 2, pat: 2, tuan: 1, por: -0.5, pu: -0.5 } },
+                    { text: "100/100 มักจะเป็นคนคอยห้ามอยู่บ่อย ๆ", points: { pun: 3, hatari: 3, me: 3, pu: 3, tn: 3, khan: 3, kwan: 2, punya: 2, prem: 2, tern: 2, pat: 1, tuan: 1, s: 1, khem: -0.5 } },
+                    { text: "50/100 ใจเย็นได้ ร้อนได้ ตามสถานการณ์", points: { bungki: 3, por: 3, int: 3, jark: 3, khem: 3, mrd: 2, kwan: 2, pu: 2, nara: 2, s: 2, pun: 1, me: 1, prem: 1, tuan: 1 } },
+                    { text: "-100/100 อากาศก็ร้อน จะให้เย็นได้ไง", points: { mrd: 3, por: 3, khan: 3, satarwin: 3, bungki: 2, int: 2, nara: 2, jark: 1, khem: 1, hatari: -0.5, tn: -0.5, tern: -0.5, pat: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 8 : ประโยคที่นิยามคุณได้ใกล้เคียงสุดเมื่อเกิดปัญหา",
+                options: [
+                    { text: "อะไรจะเกิดก็ต้องเกิด โลกนี้ไม่เคยใจดีอยู่แล้ว", points: { mrd: 3, por: 3, khem: 3, nara: 3, khan: 3, s: 3, kwan: 2, bungki: 2, jark: 2, tuan: 2, satarwin: 2, me: 1, int: 1, tern: 1 } },
+                    { text: "ไม่กังวลอะไรมาก เพราะวางแผนไว้แล้ว", points: { int: 3, jark: 3, tn: 3, tern: 3, khan: 3, pun: 2, pu: 2, nara: 2, tuan: 2, s: 2, mrd: 1, prem: 1, pat: 1, me: -0.5, satarwin: -0.5 } },
+                    { text: "กังวลสุด ๆ แต่ชีวิตมันต้องเดินต่อ", points: { hatari: 3, punya: 3, pat: 3, pun: 2, me: 2, int: 2, tn: 2, bungki: 1, tern: 1, s: 1, jark: -0.5, nara: -0.5, khan: -0.5 } },
+                    { text: "สวดมนต์ให้ทุกอย่างผ่านไปด้วยดี", points: { bungki: 3, por: 3, pu: 3, satarwin: 3, kwan: 2, me: 2, prem: 2, pat: 1, nara: 1, tuan: 1, mrd: -0.5, tn: -0.5, tern: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 9 : บุคคลที่คุณกล้าเล่าปัญหาให้ฟัง",
+                options: [
+                    { text: "คนสนิท", points: { mrd: 3, bungki: 3, pat: 3, nara: 3, satarwin: 3, s: 3, pun: 2, kwan: 2, tern: 2, tuan: 2, por: 1, prem: 1, khan: 1, hatari: -0.5, pu: -0.5, tn: -0.5 } },
+                    { text: "ครอบครัว", points: { jark: 3, prem: 3, bungki: 2, pat: 2, por: 1, int: 1, khan: 1, tuan: 1, mrd: -0.5, kwan: -0.5, punya: -0.5, tn: -0.5, khem: -0.5, s: -0.5 } },
+                    { text: "ตัวคุณเอง , ไดอารี่", points: { hatari: 3, por: 3, int: 3, khem: 3, khan: 3, s: 3, kwan: 2, pu: 2, tn: 2, tern: 1, nara: 1, tuan: 1 } },
+                    { text: "หมาแมว", points: { pun: 3, hatari: 3, pat: 3, bungki: 2, por: 2, pu: 2, khan: 2, satarwin: 2, mrd: 1, punya: 1, jark: 1, khem: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 10 : การกระทำของคุณเมื่ออยู่ใกล้คนที่ชอบ",
+                options: [
+                    { text: "ทำตัวเองให้ดูดีที่สุดเมื่อเดินผ่าน", points: { mrd: 3, bungki: 3, nara: 3, s: 3, kwan: 2, int: 2, jark: 2, satarwin: 2, pun: 1, pu: 1, khan: 1, tn: -0.5, pat: -0.5 } },
+                    { text: "หลบสายตา ไม่กล้าอยู่ใกล้", points: { hatari: 3, pu: 3, pat: 3, por: 2, tn: 2, khem: 2, kwan: 1, tern: 1, khan: 1, mrd: -0.5, me: -0.5 } },
+                    { text: "หาเรื่องแกล้งเขา", points: { bungki: 3, me: 3, prem: 3, khem: 3, satarwin: 3, kwan: 2, tern: 2, tuan: 2, punya: 1, tn: 1, hatari: -0.5, pat: -0.5 } },
+                    { text: "เข้าไปทักทาย ชวนพูดคุย", points: { mrd: 3, pun: 3, me: 3, int: 3, nara: 3, s: 3, por: 2, punya: 2, prem: 2, tuan: 2, satarwin: 2, jark: 1, tern: 1, khan: 1, hatari: -0.5, khem: -0.5, pat: -0.5 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 11 : ประโยคที่แทงใจคุณมากที่สุด",
+                options: [
+                    { text: "ชีวิตนี้กล้าทำอะไรบ้างไหม", points: { hatari: 3, tn: 2, pat: 2, por: 1, tern: 1, mrd: -0.5 } },
+                    { text: "หัดพูดความรู้สึกจริง ๆ ของตัวเองบ้าง", points: { khem: 4, hatari: 3, pu: 3, tn: 3, khan: 3, s: 3, jark: 2, tern: 2, pun: 1, pat: 1, bungki: -0.5 } },
+                    { text: "มีเหตุผลหน่อยดิ", points: { mrd: 3, bungki: 3, khan: 3, satarwin: 3, pun: 2, me: 2, por: 2, prem: 1, khem: 1, int: -0.5, jark: -0.5 } },
+                    { text: "รักตัวเองน้อยเกินไปหรือเปล่า", points: { kwan: 3, punya: 3, nara: 3, hatari: 2, int: 2, tuan: 2, pu: 1, prem: 1, satarwin: 1 } }
+                ]
+            },
+            {
+                question: "ข้อที่ 12 : ความรักในความคิดคุณมีลักษณะอย่างไร",
+                options: [
+                    { text: "การเป็นพื้นที่ปลอดภัยให้กันและกัน", points: { kwan: 3, bungki: 3, punya: 3, prem: 3, pun: 2, me: 2, por: 2, tern: 2, pat: 2, int: 1 } },
+                    { text: "การเคารพและไม่ตัดสิน", points: { kwan: 3, pu: 3, jark: 3, khem: 3, khan: 3, mrd: 2, hatari: 2, me: 2, satarwin: 2, tn: 1 } },
+                    { text: "การอยู่เคียงข้างแม้จะเจอเรื่องเลวร้าย", points: { hatari: 3, bungki: 3, int: 3, nara: 3, tuan: 3, mrd: 2, prem: 2, tn: 2, s: 2, khem: 1, satarwin: 1 } },
+                    { text: "การยินดีในทุกความสำเร็จ", points: { pu: 3, tern: 3, pat: 3, khan: 3, s: 3, pun: 2, por: 2, nara: 2, tn: 1, tuan: 1 } }
+                ]
+            }
+        ];
+
+        // -----------------------------------------------------------------
+        // ส่วนการทำงานของระบบ (ไม่ต้องแก้ไขถ้าไม่จำเป็น)
+        // -----------------------------------------------------------------
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let scores = {};
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startQuiz() {
+            currentQuestion = 0;
+            userAnswers = [];
+            scores = {};
+            for (let k in characters) {
+                scores[k] = 0;
+            }
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // ควบคุมปุ่มย้อนกลับให้แสดงเฉพาะเมื่อไม่ได้อยู่ข้อแรก และอยู่ในช่วงคำถาม
+            const backBtn = document.getElementById('back-btn-container');
+            if(backBtn) {
+                backBtn.style.display = (currentQuestion > 0 && currentQuestion <= questions.length) ? 'block' : 'none';
+            }
+
+            // ถ้าเกินหรือเท่ากับจำนวนคำถาม (หน้าต่างยืนยัน)
+            if (currentQuestion >= questions.length) {
+                document.getElementById('question-text').innerText = "คุณตอบคำถามครบแล้ว!";
+                document.getElementById('progress').style.width = `100%`;
+                
+                const optionsContainer = document.getElementById('options');
+                optionsContainer.innerHTML = '';
+                
+                const submitBtn = document.createElement('button');
+                submitBtn.className = 'btn';
+                submitBtn.innerText = 'ยืนยันการส่งคำตอบ';
+                submitBtn.style.marginTop = '20px';
+                submitBtn.onclick = () => submitQuiz();
+                optionsContainer.appendChild(submitBtn);
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = q.question;
+
+            // อัพเดท Progress Bar
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(opt.points);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function goBack() {
+            if (currentQuestion > 0) {
+                userAnswers.pop();
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function selectOption(points) {
+            userAnswers.push(points);
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function submitQuiz() {
+            // ซ่อนปุ่มย้อนกลับเมื่อส่งคำตอบแล้ว
+            const backBtn = document.getElementById('back-btn-container');
+            if(backBtn) backBtn.style.display = 'none';
+
+            // เอาคำตอบที่เก็บไว้มาบวกคะแนน
+            for (let k in characters) {
+                scores[k] = 0;
+            }
+            userAnswers.forEach(pointsObj => {
+                if (pointsObj) {
+                    for (const char in pointsObj) {
+                        if (scores[char] !== undefined) {
+                            scores[char] += pointsObj[char];
+                        }
+                    }
+                }
+            });
+
+            showLoading();
+        }
+
+        function showLoading() {
+            document.getElementById('progress').style.width = `100%`;
+            showScreen('loading-screen');
+
+            // จำลองการประมวลผล 1.5 วินาที
+            setTimeout(() => {
+                showResult();
+            }, 1500);
+        }
+
+        function showResult() {
+            // หาตัวละครที่คะแนนสูงสุด
+            let highestScore = -999;
+            let resultKey = "mrd";
+
+            for (const key in scores) {
+                if (scores[key] > highestScore) {
+                    highestScore = scores[key];
+                    resultKey = key;
+                }
+            }
+
+            const resultChar = characters[resultKey];
+
+            document.getElementById('result-name').innerText = resultChar.name;
+
+            // เช็คว่ามี motto หรือไม่ จะได้ไม่ขึ้น undefined
+            const mottoEl = document.getElementById('result-motto');
+            if (resultChar.motto) {
+                mottoEl.innerText = '"' + resultChar.motto + '"';
+                mottoEl.style.display = "block";
+            } else {
+                mottoEl.style.display = "none";
+            }
+
+            document.getElementById('result-desc').innerText = resultChar.desc || "";
+
+            // ควบคุมการแสดงผลคำแนะนำ advice
+            const adviceContainer = document.getElementById('result-advice-title-box');
+            const adviceEl = document.getElementById('result-advice');
+            if (resultChar.advice) {
+                adviceEl.innerText = resultChar.advice;
+                if (adviceContainer) adviceContainer.style.display = "block";
+            } else {
+                if (adviceContainer) adviceContainer.style.display = "none";
+            }
+
+            // ควบคุมการแสดงผลคำนิยาม definition
+            const defContainer = document.getElementById('result-definition-container');
+            const defEl = document.getElementById('result-definition');
+            if (resultChar.definition) {
+                defEl.innerText = resultChar.definition;
+                defContainer.style.display = "block";
+            } else {
+                defContainer.style.display = "none";
+            }
+
+            // แสดงปุ่มด้านนอกกรอบ
+            document.getElementById('external-btn-container').style.display = "block";
+
+            // ถ้ามีรูปภาพ ให้แสดงภาพ (ถ้าไม่มีจะซ่อนไว้)
+            const imgElement = document.getElementById('result-image');
+            if (resultChar.image) {
+                imgElement.src = resultChar.image;
+                imgElement.style.display = "block";
+            } else {
+                imgElement.style.display = "none";
+            }
+
+            showScreen('result-screen');
+        }
+    </script>
+</body>
+
+</html>
